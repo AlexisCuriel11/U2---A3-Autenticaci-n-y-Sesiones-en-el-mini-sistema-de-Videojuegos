@@ -1,29 +1,45 @@
 {% extends "maestra.html" %}
-{% block titulo %}Juegos{% endblock %}
+{% block titulo %}Lista{% endblock %}
 {% block contenido %}
-<section class="section">
-  <div class="container">
-    <h3 class="is-size-3">Juegos</h3>
-    <a href="{{ url_for('form_agregar') }}" class="button is-success">Agregar</a>
-    <table class="table is-fullwidth">
-      <thead><tr><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Editar</th><th>Eliminar</th></tr></thead>
-      <tbody>
-        {% for juego in juegos %}
-        <tr>
-          <td>{{ juego.nombre }}</td>
-          <td>{{ juego.descripcion }}</td>
-          <td>{{ juego.precio }}</td>
-          <td><a class="button is-info" href="{{ url_for('form_editar', id=juego.id) }}">Editar</a></td>
-          <td>
-            <form action="{{ url_for('eliminar') }}" method="POST">
-              <input type="hidden" name="id" value="{{ juego.id }}">
-              <button class="button is-danger">Eliminar</button>
-            </form>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+<div class="level">
+  <div class="level-left">
+    <h1 class="title">Videojuegos</h1>
   </div>
-</section>
+  <div class="level-right">
+    {% if current_user.is_authenticated %}
+      <a class="button is-success" href="{{ url_for('form_agregar') }}">Agregar</a>
+    {% endif %}
+  </div>
+</div>
+
+<table class="table is-fullwidth is-striped">
+  <thead>
+    <tr>
+      <th>Nombre</th>
+      <th>Descripción</th>
+      <th>Precio</th>
+      <th style="width: 220px;">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for juego in juegos %}
+    <tr>
+      <td>{{ juego.nombre }}</td>
+      <td>{{ juego.descripcion }}</td>
+      <td>{{ "%.2f"|format(juego.precio) }}</td>
+      <td>
+        {% if current_user.is_authenticated %}
+          <a class="button is-small is-info" href="{{ url_for('form_editar', id=juego.id) }}">Editar</a>
+          <form class="is-inline" action="{{ url_for('eliminar') }}" method="post" onsubmit="return confirm('¿Eliminar?');">
+            <input type="hidden" name="id" value="{{ juego.id }}">
+            <button class="button is-small is-danger">Eliminar</button>
+          </form>
+        {% else %}
+          <em>Inicia sesión para editar/eliminar</em>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}
